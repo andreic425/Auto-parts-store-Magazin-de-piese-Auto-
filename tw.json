@@ -2,5 +2,6 @@
   "resource": "piese",
   "title": "denumire",
   "done": "disponibila",
-  "sample": { "stare": "second", "descriere": "Piesă de test" }
+  "sample": { "stare": "second", "descriere": "Piesă de test", "categorie_id": 1 },
+  "categories": "categorii"
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ETICHETE_STARE } from "../constants.js";
+import { ETICHETE_STARE, getImagineCategorie } from "../constants.js";
 import { formatPret } from "../format.js";
 import styles from "./PiesaCard.module.css";
 
@@ -8,6 +8,7 @@ export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
   const [deschis, setDeschis] = useState(false);
   const stoc = piesa.stoc ?? 0;
   const poateCumpara = stoc > 0 && Number(piesa.pret) > 0;
+  const imagineSrc = piesa.imagine || getImagineCategorie(piesa.categorie_nume);
 
   return (
     <li
@@ -17,10 +18,10 @@ export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
       data-testid="item"
       data-id={piesa.id}
     >
-      {piesa.imagine && (
+      {imagineSrc && (
         <img
           className={styles.img}
-          src={piesa.imagine}
+          src={imagineSrc}
           alt={piesa.denumire}
           loading="lazy"
         />
@@ -45,6 +46,9 @@ export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
           <span className={`badge badge-${piesa.stare}`}>
             {ETICHETE_STARE[piesa.stare]}
           </span>
+          {piesa.categorie_nume && (
+            <span className={styles.categorie}>{piesa.categorie_nume}</span>
+          )}
         </div>
       </div>
 

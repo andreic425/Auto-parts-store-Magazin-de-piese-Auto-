@@ -1,31 +1,29 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchPiesa, updatePiesa } from "../api.js";
-import { ETICHETE_STARE } from "../constants.js";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import PiesaForm from "../components/PiesaForm.jsx";
+import { deletePiesa, fetchCategorii, fetchPiesa, updatePiesa } from "../api.js";
+import { ETICHETE_STARE, getImagineCategorie } from "../constants.js";
+import { formatPret } from "../format.js";
 import styles from "./PiesaDetaliuPage.module.css";
 
 export default function PiesaDetaliuPage() {
-  const { id } = useParams(); // text din URL, de exemplu "3"
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [piesa, setPiesa] = useState(null);
-  const [stocInput, setStocInput] = useState(0);
-  const [saving, setSaving] = useState(false);
-  const [savedMsg, setSavedMsg] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editare, setEditare] = useState(false);
 
-  // Se reîncarcă dacă se schimbă id-ul din adresă
   useEffect(() => {
     let ignore = false;
 
-    setLoading(true);
-    setSavedMsg(null);
-
-    fetchPiesa(id)
-      .then((data) => {
+    Promise.all([fetchPiesa(id), fetchCategorii()])
+      .then(([datePiesa, dateCategorii]) => {
         if (!ignore) {
-          setPiesa(data);
-          setStocInput(data.stoc ?? 0);
-          setError(null); // o eroare de la un id anterior nu mai e valabilă
+          setPiesa(datePiesa);
+          setCategorii(dateCategorii);
+          setError(null);
         }
       })
       .catch((err) => {
@@ -40,33 +38,19 @@ export default function PiesaDetaliuPage() {
     };
   }, [id]);
 
-  async function handleSaveStoc(e) {
-    e.preventDefault();
-    if (!piesa || saving) return;
+  async function handleSave(modificari) {
+    const actualizata = await updatePiesa(piesa.id, modificari);
+    setPiesa(actualizata);
+    setEditare(false);
+  }
 
-    const stocNou = Number(stocInput);
-    if (!Number.isInteger(stocNou) || stocNou < 0) {
-      setSavedMsg(null);
-      setError("Introdu un număr întreg mai mare sau egal cu 0.");
-      return;
-    }
-
-    setSaving(true);
-    setSavedMsg(null);
-    setError(null);
-
+  async function handleDelete() {
+    if (!window.confirm(`Ștergi "${piesa.denumire}"?`)) return;
     try {
-      const actualizata = await updatePiesa(piesa.id, {
-        stoc: stocNou,
-        disponibila: stocNou > 0,
-      });
-      setPiesa(actualizata);
-      setStocInput(actualizata.stoc ?? stocNou);
-      setSavedMsg("Stocul a fost actualizat.");
+      await deletePiesa(piesa.id);
+      navigate("/");
     } catch (err) {
       setError(err.message);
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -98,60 +82,96 @@ export default function PiesaDetaliuPage() {
     );
   }
 
+  const imagineSrc = piesa.imagine || getImagineCategorie(piesa.categorie_nume);
+
   return (
     <section className={`panel ${styles.detail}`} data-testid="detail">
       <Link to="/" className={styles.back}>
         Înapoi la listă
       </Link>
 
-      {piesa.imagine && (
-        <img className={styles.img} src={piesa.imagine} alt={piesa.denumire} />
-      )}
+      {editare ? (
+        <>
+          <h2>Editează piesă</h2>
+          <PiesaForm
+            categorii={categorii}
+            initial={piesa}
+            onSubmit={handleSave}
+            submitLabel="Salvează"
+            resetDupaSalvare={false}
+            arataStatus
+          />
+          <button
+            type="button"
+            className={styles.cancel}
+            onClick={() => setEditare(false)}
+          >
+            Renunță
+          </button>
+        </>
+      ) : (
+        <>
+          {imagineSrc && (
+            <img
+              className={styles.img}
+              src={imagineSrc}
+              alt={piesa.denumire}
+            />
+          )}
 
-      <h2
-        className={piesa.disponibila ? undefined : styles.done}
-        data-testid="detail-title"
-      >
-        {piesa.denumire}
-      </h2>
+          <h2
+            className={piesa.disponibila ? undefined : styles.done}
+            data-testid="detail-title"
+          >
+            {piesa.denumire}
+          </h2>
 
-      <dl className={styles.fields}>
-        <dt>Stare</dt>
-        <dd>
-          <span className={`badge badge-${piesa.stare}`}>
-            {ETICHETE_STARE[piesa.stare]}
-          </span>
-        </dd>
-        <dt>Stoc</dt>
-        <dd>{piesa.stoc ?? 0}</dd>
-        <dt>Disponibilitate</dt>
-        <dd>{piesa.disponibila ? "Disponibilă" : "Indisponibilă"}</dd>
-        <dt>Descriere</dt>
-        <dd>{piesa.descriere}</dd>
-        <dt>ID</dt>
-        <dd>{piesa.id}</dd>
-      </dl>
+          <dl className={styles.fields}>
+            <dt>Stare</dt>
+            <dd>
+              <span className={`badge badge-${piesa.stare}`}>
+                {ETICHETE_STARE[piesa.stare]}
+              </span>
+            </dd>
+            <dt>Categorie</dt>
+            <dd>{piesa.categorie_nume ?? "Fără categorie"}</dd>
+            <dt>Preț</dt>
+            <dd>{formatPret(piesa.pret)}</dd>
+            <dt>Stoc</dt>
+            <dd>{piesa.stoc ?? 0}</dd>
+            <dt>Status</dt>
+            <dd>{piesa.disponibila ? "Disponibilă" : "Indisponibilă"}</dd>
+            <dt>Descriere</dt>
+            <dd>{piesa.descriere}</dd>
+            <dt>ID</dt>
+            <dd>{piesa.id}</dd>
+          </dl>
 
-      <form onSubmit={handleSaveStoc}>
-        <label htmlFor="stoc-nou">Schimbă stocul:</label>
-        <input
-          id="stoc-nou"
-          type="number"
-          min="0"
-          step="1"
-          value={stocInput}
-          onChange={(e) => setStocInput(e.target.value)}
-        />
-        <button type="submit" disabled={saving}>
-          {saving ? "Se salvează..." : "Salvează stoc"}
-        </button>
-      </form>
+          {error && (
+            <p className="error" data-testid="error">
+              {error}
+            </p>
+          )}
 
-      {savedMsg && <p className="info">{savedMsg}</p>}
-      {error && (
-        <p className="error" data-testid="error">
-          {error}
-        </p>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setEditare(true)}
+              data-testid="detail-edit"
+            >
+              Editează
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={handleDelete}
+              data-testid="detail-delete"
+            >
+              Șterge
+            </button>
+          </div>
+        </>
       )}
     </section>
   );

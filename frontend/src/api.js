@@ -34,3 +34,7 @@ export function deletePiesa(id) {
 export function fetchPiesa(id) {
   return request(`/piese/${id}`);
 }
+
+export function fetchCategorii() {
+  return request("/categorii");
+}

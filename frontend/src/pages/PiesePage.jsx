@@ -3,11 +3,18 @@ import PiesaList from "../components/PiesaList.jsx";
 import PiesaForm from "../components/PiesaForm.jsx";
 import ComandaForm from "../components/ComandaForm.jsx";
 import Factura from "../components/Factura.jsx";
-import { createPiesa, deletePiesa, fetchPiese, updatePiesa } from "../api.js";
+import {
+  createPiesa,
+  deletePiesa,
+  fetchCategorii,
+  fetchPiese,
+  updatePiesa,
+} from "../api.js";
 import styles from "./PiesePage.module.css";
 
 export default function PiesePage() {
   const [piese, setPiese] = useState([]);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [comanda, setComanda] = useState(null);
@@ -19,8 +26,14 @@ export default function PiesePage() {
 
     async function load() {
       try {
-        const data = await fetchPiese();
-        if (!ignore) setPiese(data);
+        const [datePiese, dateCategorii] = await Promise.all([
+          fetchPiese(),
+          fetchCategorii(),
+        ]);
+        if (!ignore) {
+          setPiese(datePiese);
+          setCategorii(dateCategorii);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -37,7 +50,7 @@ export default function PiesePage() {
 
   async function handleAdd(piesa) {
     const creata = await createPiesa(piesa);
-    setPiese((prev) => [...prev, creata]);
+    setPiese((prev) => [creata, ...prev]);
   }
 
   async function handleToggleDisponibila(id) {
@@ -107,7 +120,7 @@ export default function PiesePage() {
       <div className={styles.grid}>
         <section className="panel">
           <h2>Adaugă piesă</h2>
-          <PiesaForm onAdd={handleAdd} />
+          <PiesaForm categorii={categorii} onSubmit={handleAdd} />
         </section>
 
         <section className="panel">

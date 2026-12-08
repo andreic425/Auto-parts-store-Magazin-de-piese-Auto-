@@ -1,35 +1,70 @@
 import { useState } from "react";
-import { STARI } from "../constants.js";
+import {
+  IMAGINE_IMPLICITA,
+  IMAGINI_CATEGORIE,
+  STARI,
+  getImagineCategorie,
+} from "../constants.js";
 import styles from "./PiesaForm.module.css";
 
 const DENUMIRE_MAX = 100;
 const DESCRIERE_MAX = 500;
-const IMAGINE_IMPLICITA = "/images/default.jpg";
 const PRET_IMPLICIT = "100";
 const STOC_IMPLICIT = "10";
 
-export default function PiesaForm({ onAdd }) {
-  const [denumire, setDenumire] = useState("");
-  const [stare, setStare] = useState("noua");
-  const [descriere, setDescriere] = useState("");
-  const [pret, setPret] = useState(PRET_IMPLICIT);
-  const [stoc, setStoc] = useState(STOC_IMPLICIT);
+const GOL = {
+  denumire: "",
+  stare: "noua",
+  descriere: "",
+  imagine: IMAGINE_IMPLICITA,
+  pret: Number(PRET_IMPLICIT),
+  stoc: Number(STOC_IMPLICIT),
+  categorie_id: null,
+  disponibila: true,
+};
+
+const IMAGINI_DEFAULT = new Set([
+  IMAGINE_IMPLICITA,
+  ...Object.values(IMAGINI_CATEGORIE),
+]);
+
+export default function PiesaForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă piesa",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [denumire, setDenumire] = useState(initial.denumire ?? "");
+  const [stare, setStare] = useState(initial.stare ?? "noua");
+  const [descriere, setDescriere] = useState(initial.descriere ?? "");
+  const [pret, setPret] = useState(String(initial.pret ?? PRET_IMPLICIT));
+  const [stoc, setStoc] = useState(String(initial.stoc ?? STOC_IMPLICIT));
+  const [categorieId, setCategorieId] = useState(initial.categorie_id ?? null);
+  const [disponibila, setDisponibila] = useState(
+    initial.disponibila !== undefined ? Boolean(initial.disponibila) : true
+  );
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
   function valideaza() {
     const d = denumire.trim();
     if (d === "") return "Denumirea este obligatorie.";
-    if (d.length > DENUMIRE_MAX)
+    if (d.length > DENUMIRE_MAX) {
       return `Denumirea are maximum ${DENUMIRE_MAX} de caractere.`;
-    if (descriere.trim().length > DESCRIERE_MAX)
+    }
+    if (descriere.trim().length > DESCRIERE_MAX) {
       return `Descrierea are maximum ${DESCRIERE_MAX} de caractere.`;
+    }
     const p = Number(pret);
-    if (pret.trim() === "" || Number.isNaN(p) || p <= 0)
-      return "Prețul trebuie să fie un număr mai mare decât 0.";
+    if (pret.trim() === "" || Number.isNaN(p) || p < 0) {
+      return "Prețul trebuie să fie un număr mai mare sau egal cu 0.";
+    }
     const s = Number(stoc);
-    if (stoc.trim() === "" || !Number.isInteger(s) || s < 0)
+    if (stoc.trim() === "" || !Number.isInteger(s) || s < 0) {
       return "Stocul trebuie să fie un număr întreg, cel puțin 0.";
+    }
     return "";
   }
 
@@ -45,20 +80,32 @@ export default function PiesaForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd({
+      const stocNum = Number(stoc);
+      const categorieSelectata = categorii.find((c) => c.id === categorieId);
+      const imagineNoua =
+        !initial.imagine || IMAGINI_DEFAULT.has(initial.imagine)
+          ? getImagineCategorie(categorieSelectata?.nume)
+          : initial.imagine;
+
+      await onSubmit({
         denumire: denumire.trim(),
         stare,
         descriere: descriere.trim(),
-        imagine: IMAGINE_IMPLICITA,
+        imagine: imagineNoua,
         pret: Number(pret),
-        stoc: Number(stoc),
-        disponibila: Number(stoc) > 0,
+        stoc: stocNum,
+        categorie_id: categorieId,
+        disponibila: arataStatus ? disponibila : stocNum > 0,
       });
-      setDenumire("");
-      setStare("noua");
-      setDescriere("");
-      setPret(PRET_IMPLICIT);
-      setStoc(STOC_IMPLICIT);
+      if (resetDupaSalvare) {
+        setDenumire(GOL.denumire);
+        setStare(GOL.stare);
+        setDescriere(GOL.descriere);
+        setPret(PRET_IMPLICIT);
+        setStoc(STOC_IMPLICIT);
+        setCategorieId(GOL.categorie_id);
+        setDisponibila(GOL.disponibila);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -102,6 +149,24 @@ export default function PiesaForm({ onAdd }) {
       </label>
 
       <label>
+        Categorie
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
         Preț (RON)
         <input
           type="number"
@@ -136,6 +201,18 @@ export default function PiesaForm({ onAdd }) {
         />
       </label>
 
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={disponibila}
+            onChange={(e) => setDisponibila(e.target.checked)}
+            data-testid="form-gata"
+          />
+          Disponibilă
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -148,7 +225,7 @@ export default function PiesaForm({ onAdd }) {
         disabled={trimite}
         data-testid="form-submit"
       >
-        {trimite ? "Se salvează..." : "Adaugă piesa"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

@@ -42,8 +42,8 @@ Open `index.html` in a browser. No build step, no server.
 - [x] Stage 8: routing and detail page
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
-
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 ## Stage 1 verification table
 
 | ID | Requirement | Where (permalink) | How to check |
@@ -258,3 +258,48 @@ curl -s -w '\n%{http_code}\n' -X DELETE http://localhost:3001/piese/6
 | S9-R5 | no CORS errors in the browser console | [app.js](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/a1479c3cb45ab0a7052a5beb6d71c0976e50ccbd/backend/src/app.js#L7-L11) | open `http://localhost:5173`, check Console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-9/README.md), [etapa-09.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-9/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [commit](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-9) | commit history |
+
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker (`mariadb:11.4` on port `3308` with a persistent volume). Data is kept in MariaDB across server and container restarts, with relational tables (`categorii` and `piese`), primary and foreign keys, parameterized queries (`?`), and a `LEFT JOIN` that brings `categorie_nume` with every part. Editing is done on the detail page (`/piese/:id`), completing full CRUD (`GET`, `POST`, `PATCH`, `DELETE`), alongside category-based default images in `constants.js`.
+
+## How to run
+
+```bash
+# Terminal 0 (MariaDB in Docker on port 3308)
+cp .env.example .env && cp backend/.env.example backend/.env
+docker compose up -d
+
+# Terminal 1 (port 3001)
+cd backend && npm install && npm run dev
+
+# Terminal 2 (port 5173)
+cd frontend && npm install && npm run dev
+
+curl -s -w '\n%{http_code}\n' http://localhost:3001/categorii
+curl -s -w '\n%{http_code}\n' http://localhost:3001/piese
+curl -s -w '\n%{http_code}\n' -X POST http://localhost:3001/piese \
+  -H "Content-Type: application/json" \
+  -d '{"denumire":"Set plăcuțe frână","stare":"noua","pret":240,"stoc":5,"categorie_id":1}'
+curl -s -w '\n%{http_code}\n' -X POST http://localhost:3001/piese \
+  -H "Content-Type: application/json" \
+  -d '{"denumire":"Test","categorie_id":999}'
+curl -s -w '\n%{http_code}\n' -X POST http://localhost:3001/piese \
+  -H "Content-Type: application/json" \
+  -d '{"denumire":"x'\''); DROP TABLE piese; --","stare":"noua","pret":10,"stoc":1}'
+curl -s -w '\n%{http_code}\n' -X PATCH http://localhost:3001/piese/1 \
+  -H "Content-Type: application/json" \
+  -d '{"stoc":4,"disponibila":true}'
+curl -s -w '\n%{http_code}\n' -X DELETE http://localhost:3001/piese/6
+```
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | relational tables with primary and foreign keys | [schema.sql]( ) | read `schema.sql` or `SHOW TABLES` in MariaDB |
+| S10-R2 | data survives server and container restart | [docker-compose.yml]( ) | add/edit a part, `docker compose restart`, refresh page |
+| S10-R3 | list shows the category name via `LEFT JOIN` | [piese.js]( ) | open `http://localhost:5173` or `GET /piese` |
+| S10-R4 | add, edit, toggle, delete from the UI | [PiesaDetaliuPage.jsx]( ), [PiesaForm.jsx]( ) | test all CRUD actions in the UI |
+| S10-R5 | no SQL built from client values (all queries use `?`) | [piese.js]( ) | search for `${` in SQL queries & run SQLi `curl` test |
+| S10-R6 | `.env` not on GitHub, app user is not `root` | [.gitignore]( ), [backend/.env.example]( ) | check repo file list and `DB_USER` |
+| S10-R7 | `compose up -d` starts DB, `down -v` resets it | [docker-compose.yml]( ) | run both commands |
+| S10-R8 | README Stage 10 section + AI log | [README.md]( ), [etapa-10.md]( ) | read |
+| S10-R9 | commit "Stage 10" pushed | [commit]( ) | commit history |

@@ -4,6 +4,25 @@ export const STARI = [
   { value: "second", label: "Second-hand" },
 ];
 
-export const ETICHETE_STARE = Object.fromEntries(
-  STARI.map((s) => [s.value, s.label])
-);
+export const ETICHETE_STARE = {
+  noua: "Nouă",
+  recond: "Recondiționată",
+  second: "Second-hand",
+};
+
+export const IMAGINI_CATEGORIE = {
+  Motor: "/images/motor.jpg",
+  Frâne: "/images/frane.png",
+  Electrice: "/images/electrice.jpeg",
+  Caroserie: "/images/caroserie.jpeg",
+  Transmisie: "/images/transmisie.jpeg",
+  Răcire: "/images/racire.jpg",
+  Interior: "/images/interior.jpeg",
+  Filtre: "/images/filtru.jpeg",
+};
+
+export const IMAGINE_IMPLICITA = "/images/default.jpg";
+
+export function getImagineCategorie(categorieNume) {
+  return IMAGINI_CATEGORIE[categorieNume] || IMAGINE_IMPLICITA;
+}

@@ -1,126 +1,118 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaPiesa } from "../validation.js";
 
 const router = Router();
+const DEMO_USER_ID = 1;
 
-let piese = [
-  {
-    id: 1,
-    denumire: "Plăcuțe de frână Bosch",
-    disponibila: true,
-    stare: "noua",
-    imagine: "/images/placute-frana.jpg",
-    descriere:
-      "Siguranță maximă pe șosea! Set premium Bosch pentru puntea față, compatibil VW Golf VII (2012-2020).\nBucură-te de o frânare absolut silențioasă, răspuns prompt la pedală și durabilitate extinsă cu uzură redusă.\nCalitate germană la super preț!",
-    stoc: 4,
-    pret: 240,
-  },
-  {
-    id: 2,
-    denumire: "Alternator Valeo",
-    disponibila: true,
-    stare: "recond",
-    imagine: "/images/alternator.jpg",
-    descriere:
-      "Performanță ca în prima zi! Alternator original Valeo, recondiționat profesional și testat riguros pe stand.\nSpecial conceput pentru Renault Megane III 1.5 dCi. Asigură o încărcare perfect stabilă a bateriei și protejează întreaga instalație electrică.",
-    stoc: 1,
-    pret: 650,
-  },
-  {
-    id: 3,
-    denumire: "Oglindă retrovizoare stânga",
-    disponibila: true,
-    stare: "second",
-    imagine: "/images/oglinda.jpeg",
-    descriere:
-      "Vizibilitate impecabilă fără compromisuri! Oglindă stânga originală în stare excelență, compatibilă cu gama BMW Seria 1 (E81-E88) și Seria 3 (E46-E93). Montaj rapid, reglaj perfect și aspect exterior îngrijit. O alegere inteligentă!",
-    stoc: 3,
-    pret: 180,
-  },
-  {
-    id: 4,
-    denumire: "Filtru de ulei Mann",
-    disponibila: true,
-    stare: "noua",
-    imagine: "/images/filtru.jpeg",
-    descriere:
-      "Filtru de ulei Mann-Filter de înaltă eficiență, conceput pentru reținerea optimă a impurităților din uleiul de motor. Asigură protecție avansată a pieselor în mișcare și menține performanțele optime ale motorului între schimburile de ulei.",
-    stoc: 3,
-    pret: 45,
-  },
-  {
-    id: 5,
-    denumire: "Far dreapta VW Golf",
-    disponibila: false,
-    stare: "second",
-    imagine: "/images/far.jpeg",
-    descriere:
-      "Far original pentru partea dreaptă, compatibil cu modelul VW Golf. Stare bună de funcționare, cu dispersor clar și prinderi intacte, ideal pentru înlocuirea unei componente deteriorate.",
-    stoc: 2,
-    pret: 350,
-  },
-];
+const SELECT_PIESA = `
+  SELECT p.id, p.denumire, p.disponibila, p.stoc, p.pret, p.stare,
+         p.descriere, p.imagine, p.categorie_id,
+         c.nume AS categorie_nume, p.created_at
+  FROM piese p
+  LEFT JOIN categorii c ON c.id = p.categorie_id
+`;
 
-let nextId = 6;
+function mapPiesa(row) {
+  return {
+    ...row,
+    disponibila: Boolean(row.disponibila),
+    pret: Number(row.pret),
+  };
+}
 
-function gasesteIndex(req, res) {
+async function getPiesa(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_PIESA} WHERE p.id = ? AND p.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapPiesa(rows[0]) : null;
+}
+
+async function loadPiesa(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-
-  const index = piese.findIndex((p) => p.id === id);
-  if (index === -1) {
+  const piesa = await getPiesa(id, DEMO_USER_ID);
+  if (!piesa) {
     res.status(404).json({ error: "Piesa nu există" });
-    return -1;
+    return null;
   }
-
-  return index;
+  return piesa;
 }
 
-router.get("/", (req, res) => {
-  res.json(piese);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_PIESA} WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapPiesa));
 });
 
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(piese[index]);
+router.get("/:id", async (req, res) => {
+  const piesa = await loadPiesa(req, res);
+  if (piesa) res.json(piesa);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaPiesa(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  const piesa = {
-    id: nextId++,
-    ...date,
-  };
-  piese.push(piesa);
-  res.status(201).json(piesa);
+  const [result] = await pool.query(
+    `INSERT INTO piese
+      (user_id, categorie_id, denumire, disponibila, stoc, pret, stare, descriere, imagine)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      date.categorie_id,
+      date.denumire,
+      date.disponibila,
+      date.stoc,
+      date.pret,
+      date.stare,
+      date.descriere ?? null,
+      date.imagine ?? null,
+    ]
+  );
+
+  res.status(201).json(await getPiesa(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const piesa = await loadPiesa(req, res);
+  if (!piesa) return;
 
   const { erori, date } = valideazaPiesa(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  piese[index] = { ...piese[index], ...date };
-  res.json(piese[index]);
+  const coloane = Object.keys(date);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE piese SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), piesa.id, DEMO_USER_ID]
+  );
+
+  res.json(await getPiesa(piesa.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.delete("/:id", async (req, res) => {
+  const piesa = await loadPiesa(req, res);
+  if (!piesa) return;
 
-  piese.splice(index, 1);
+  await pool.query("DELETE FROM piese WHERE id = ? AND user_id = ?", [
+    piesa.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 
