@@ -28,11 +28,29 @@
 .themeToggle:hover { background: rgba(255, 255, 255, 0.15); }
 
 .nav {
+  position: static;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.centerGroup {
+  display: flex;
+  align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 20px;
   flex-wrap: wrap;
+}
+
+.rightStack {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .link {
@@ -54,6 +72,24 @@
   font-weight: 600;
 }
 
+.user {
+  padding: 0 4px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.logout {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout:hover { background: rgba(255, 255, 255, 0.15); }
+
 .main {
   max-width: 1400px;
   width: 100%;
@@ -67,4 +103,17 @@
   color: var(--muted);
   font-size: 0.85rem;
   padding: 24px 16px 40px;
+}
+
+@media (max-width: 720px) {
+  .nav {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rightStack {
+    position: static;
+    align-items: center;
+    margin-top: 8px;
+  }
 }

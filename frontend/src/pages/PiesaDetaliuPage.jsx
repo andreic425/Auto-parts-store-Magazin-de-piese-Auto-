@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import PiesaForm from "../components/PiesaForm.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { deletePiesa, fetchCategorii, fetchPiesa, updatePiesa } from "../api.js";
 import { ETICHETE_STARE, getImagineCategorie } from "../constants.js";
 import { formatPret } from "../format.js";
@@ -9,6 +10,7 @@ import styles from "./PiesaDetaliuPage.module.css";
 export default function PiesaDetaliuPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [piesa, setPiesa] = useState(null);
   const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +92,7 @@ export default function PiesaDetaliuPage() {
         Înapoi la listă
       </Link>
 
-      {editare ? (
+      {editare && user ? (
         <>
           <h2>Editează piesă</h2>
           <PiesaForm
@@ -153,24 +155,26 @@ export default function PiesaDetaliuPage() {
             </p>
           )}
 
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setEditare(true)}
-              data-testid="detail-edit"
-            >
-              Editează
-            </button>
-            <button
-              type="button"
-              className="btn-danger"
-              onClick={handleDelete}
-              data-testid="detail-delete"
-            >
-              Șterge
-            </button>
-          </div>
+          {user && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setEditare(true)}
+                data-testid="detail-edit"
+              >
+                Editează
+              </button>
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={handleDelete}
+                data-testid="detail-delete"
+              >
+                Șterge
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>

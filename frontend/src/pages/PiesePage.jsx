@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import PiesaList from "../components/PiesaList.jsx";
 import PiesaForm from "../components/PiesaForm.jsx";
 import ComandaForm from "../components/ComandaForm.jsx";
 import Factura from "../components/Factura.jsx";
+import { useAuth } from "../auth/AuthContext.jsx";
 import {
+  createFactura,
   createPiesa,
   deletePiesa,
   fetchCategorii,
@@ -13,6 +16,9 @@ import {
 import styles from "./PiesePage.module.css";
 
 export default function PiesePage() {
+  const { user } = useAuth();
+  const readOnly = !user;
+
   const [piese, setPiese] = useState([]);
   const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -80,31 +86,22 @@ export default function PiesePage() {
     setComanda(piesa);
   }
 
+  // Factura se creează pe server (tranzacție: stoc + factură + linii);
+  // prețul și stocul se citesc din baza de date, nu din browser.
   async function handleConfirma(client) {
     if (ocupat || !comanda) return;
 
-    const piesa = piese.find((p) => p.id === comanda.id) ?? comanda;
-    const stoc = piesa.stoc ?? 0;
-    if (stoc <= 0) {
-      throw new Error("Stoc epuizat.");
-    }
-
     setOcupat(true);
     try {
-      const nou = stoc - 1;
-      const actualizata = await updatePiesa(piesa.id, {
-        stoc: nou,
-        disponibila: nou > 0,
-      });
-      setPiese((prev) =>
-        prev.map((p) => (p.id === piesa.id ? actualizata : p))
-      );
+      const f = await createFactura([{ piesa_id: comanda.id, cantitate: 1 }]);
+      const linie = f.linii[0];
+      setPiese(await fetchPiese());
       setFactura({
-        numar: `FAC-${Date.now()}`,
-        data: new Date().toLocaleString("ro-RO"),
-        denumire: piesa.denumire,
-        cantitate: 1,
-        pret: Number(piesa.pret),
+        numar: f.numar_factura,
+        data: new Date(f.data_emiterii).toLocaleString("ro-RO"),
+        denumire: linie.denumire_produs,
+        cantitate: linie.cantitate,
+        pret: linie.pret_unitar,
         client,
       });
       setComanda(null);
@@ -118,10 +115,24 @@ export default function PiesePage() {
   return (
     <>
       <div className={styles.grid}>
-        <section className="panel">
-          <h2>Adaugă piesă</h2>
-          <PiesaForm categorii={categorii} onSubmit={handleAdd} />
-        </section>
+        {readOnly ? (
+          <section className="panel">
+            <h2>Mod vizitator</h2>
+            <p className="info">
+              Poți doar să vezi piesele. Pentru a adăuga, edita sau cumpăra,
+              autentifică-te.
+            </p>
+            <p>
+              <Link to="/login">Autentificare</Link> ·{" "}
+              <Link to="/register">Cont nou</Link>
+            </p>
+          </section>
+        ) : (
+          <section className="panel">
+            <h2>Adaugă piesă</h2>
+            <PiesaForm categorii={categorii} onSubmit={handleAdd} />
+          </section>
+        )}
 
         <section className="panel">
           <h2>Piesele noastre</h2>
@@ -137,14 +148,14 @@ export default function PiesePage() {
 
           {error && (
             <p className="error" data-testid="error">
-              Nu am putut încărca datele: {error}. Rulează{" "}
-              <code>npm run api</code>?
+              Nu am putut încărca datele: {error}
             </p>
           )}
 
           {!loading && (
             <PiesaList
               piese={piese}
+              readOnly={readOnly}
               onToggle={handleToggleDisponibila}
               onDelete={handleDelete}
               onBuy={handleBuy}

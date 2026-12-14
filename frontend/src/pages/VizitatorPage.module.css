@@ -1,0 +1,40 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.banner p { margin: 0; }
+
+.actions { display: flex; gap: 8px; }
+
+.primary,
+.secondary {
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.primary { background: var(--accent); color: var(--on-accent); }
+.secondary { border: 1px solid var(--accent); color: var(--accent); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.card h3 { margin: 12px 0 4px; font-size: 1rem; }
+.meta { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.pret { margin: 8px 0 0; font-weight: 700; }

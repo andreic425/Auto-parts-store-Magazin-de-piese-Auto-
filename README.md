@@ -43,7 +43,9 @@ Open `index.html` in a browser. No build step, no server.
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: Authentication with JWT
+- [ ] Stage 12: Docker Compose
 ## Stage 1 verification table
 
 | ID | Requirement | Where (permalink) | How to check |
@@ -294,12 +296,34 @@ curl -s -w '\n%{http_code}\n' -X DELETE http://localhost:3001/piese/6
 ```
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S10-R1 | relational tables with primary and foreign keys | [schema.sql]( ) | read `schema.sql` or `SHOW TABLES` in MariaDB |
-| S10-R2 | data survives server and container restart | [docker-compose.yml]( ) | add/edit a part, `docker compose restart`, refresh page |
-| S10-R3 | list shows the category name via `LEFT JOIN` | [piese.js]( ) | open `http://localhost:5173` or `GET /piese` |
-| S10-R4 | add, edit, toggle, delete from the UI | [PiesaDetaliuPage.jsx]( ), [PiesaForm.jsx]( ) | test all CRUD actions in the UI |
-| S10-R5 | no SQL built from client values (all queries use `?`) | [piese.js]( ) | search for `${` in SQL queries & run SQLi `curl` test |
-| S10-R6 | `.env` not on GitHub, app user is not `root` | [.gitignore]( ), [backend/.env.example]( ) | check repo file list and `DB_USER` |
-| S10-R7 | `compose up -d` starts DB, `down -v` resets it | [docker-compose.yml]( ) | run both commands |
-| S10-R8 | README Stage 10 section + AI log | [README.md]( ), [etapa-10.md]( ) | read |
-| S10-R9 | commit "Stage 10" pushed | [commit]( ) | commit history |
+| S10-R1 | relational tables with primary and foreign keys | [schema.sql]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/database/schema.sql#L13-L43 ) | read `schema.sql` or `SHOW TABLES` in MariaDB |
+| S10-R2 | data survives server and container restart | [docker-compose.yml](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/docker-compose.yml#L8 ) | add/edit a part, `docker compose restart`, refresh page |
+| S10-R3 | list shows the category name via `LEFT JOIN` | [piese.js]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/backend/src/routes/piese.js#L13) | open `http://localhost:5173` or `GET /piese` |
+| S10-R4 | add, edit, toggle, delete from the UI | [PiesaDetaliuPage.jsx](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/frontend/src/pages/PiesaDetaliuPage.jsx#L41-L56), [PiesaForm.jsx]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/frontend/src/components/PiesaForm.jsx#L31-L193 ) | test all CRUD actions in the UI |
+| S10-R5 | no SQL built from client values (all queries use `?`) | [piese.js](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/backend/src/routes/piese.js#L8-L104 ) | search for `${` in SQL queries & run SQLi `curl` test |
+| S10-R6 | `.env` not on GitHub, app user is not `root` | [.gitignore]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/.gitignore#L1-L3 ), [backend/.env.example]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/backend/.env.example#L1-L7 ) | check repo file list and `DB_USER` |
+| S10-R7 | `compose up -d` starts DB, `down -v` resets it | [docker-compose.yml](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/docker-compose.yml#L16-L18 ) | run both commands |
+| S10-R8 | README Stage 10 section + AI log | [README.md]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-10/README.md ), [etapa-10.md]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-10/ai-log/etapa-10.md ) | read |
+| S10-R9 | commit "Stage 10" pushed | [commit](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-10/ ) | commit history |
+
+## Stage 11: Authentication (JWT)
+
+User accounts with registration, login, and logout (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`). Passwords are stored exclusively as `bcrypt` hashes (`$2b$...`), never in plain text or returned to the client#. Protected routes are guarded by JWT authentication middleware (`requireAuth`), and ownership is enforced on the server using `req.user.id` from the verified token (never from `req.body` or `req.query`).
+
+Demo accounts (password for both: `parola123`):
+* `bianca@piese-auto.local`
+* `iulian@piese-auto.local`
+
+### Stage 11 Verification Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S11-R1 | Register creates an account; password stored only as a `bcrypt` hash | `backend/src/routes/auth.js#L..-L..` | `POST /auth/register` + `SELECT parola_hash FROM users` (`$2b$...`)[ ] |
+| S11-R2 | Wrong login returns `401` with a message that does not reveal what was wrong | `backend/src/routes/auth.js#L..-L..` | Wrong password and unknown email both return `401` with same message[ ] |
+| S11-R3 | Protected route returns `401` without or with invalid token | `backend/src/app.js#L..`, `backend/src/middleware/auth.js#L..-L..` | Request without `Authorization: Bearer <token>` or with invalid token returns `401`[ ] |
+| S11-R4 | Two users see separated data | `backend/src/routes/piese.js#L..-L..` (`req.user.id`) | Log in as Ana, then Bogdan, and verify separate items[ ] |
+| S11-R5 | Another user's item gives `404` on read, update, and delete | `backend/src/routes/piese.js#L..-L..` | Request with User A's token on User B's item ID returns `404`[ ] |
+| S11-R6 | `user_id` comes only from `req.user.id` | `backend/src/routes/piese.js#L..-L..` | Code inspection (`req.user.id` used everywhere; `req.body.user_id` ignored)[ ] |
+| S11-R7 | Page refresh keeps session; logout closes it | `frontend/src/auth/AuthContext.jsx#L..-L..`, `frontend/src/components/Layout.jsx#L..-L..` | Login via `/login`, refresh page, then click `Ieșire` (`data-testid="logout"`)[ ] |
+| S11-R8 | README Stage 11 section + AI log | `README.md`, `ai-log/etapa-11.md` | Read documentation and AI log[ ] |
+| S11-R9 | Commit `Stage 11` pushed | `https://github.com/<user>/<repo>/commit/<commit-hash>` | Check commit history on GitHub[ ] |

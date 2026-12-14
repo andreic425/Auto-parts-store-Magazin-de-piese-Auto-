@@ -4,7 +4,7 @@ import { ETICHETE_STARE, getImagineCategorie } from "../constants.js";
 import { formatPret } from "../format.js";
 import styles from "./PiesaCard.module.css";
 
-export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
+export default function PiesaCard({ piesa, readOnly, onToggle, onDelete, onBuy }) {
   const [deschis, setDeschis] = useState(false);
   const stoc = piesa.stoc ?? 0;
   const poateCumpara = stoc > 0 && Number(piesa.pret) > 0;
@@ -31,6 +31,7 @@ export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
         <input
           type="checkbox"
           checked={piesa.disponibila}
+          disabled={readOnly}
           onChange={() => onToggle(piesa.id)}
           aria-label={`Marchează ${piesa.denumire}`}
           data-testid="item-toggle"
@@ -75,25 +76,29 @@ export default function PiesaCard({ piesa, onToggle, onDelete, onBuy }) {
           Detalii {deschis ? "▲" : "▼"}
         </button>
 
-        <button
-          className="btn-danger"
-          onClick={() => onDelete(piesa.id)}
-          aria-label={`Șterge ${piesa.denumire}`}
-          data-testid="item-delete"
-        >
-          Șterge
-        </button>
+        {!readOnly && (
+          <button
+            className="btn-danger"
+            onClick={() => onDelete(piesa.id)}
+            aria-label={`Șterge ${piesa.denumire}`}
+            data-testid="item-delete"
+          >
+            Șterge
+          </button>
+        )}
       </div>
 
-      <button
-        type="button"
-        className={styles.cumpara}
-        onClick={() => onBuy(piesa)}
-        disabled={!poateCumpara}
-        data-testid="item-buy"
-      >
-        Cumpără
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          className={styles.cumpara}
+          onClick={() => onBuy(piesa)}
+          disabled={!poateCumpara}
+          data-testid="item-buy"
+        >
+          Cumpără
+        </button>
+      )}
 
       {deschis && <div className={styles.descriere}>{piesa.descriere}</div>}
     </li>

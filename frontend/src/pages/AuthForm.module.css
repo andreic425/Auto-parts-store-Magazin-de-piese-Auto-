@@ -1,0 +1,64 @@
+.wrap { max-width: 420px; margin: 0 auto; }
+
+.form { display: flex; flex-direction: column; gap: 12px; }
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form input {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  background: var(--card);
+  color: var(--text);
+}
+
+.submit {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.submit:hover { background: var(--accent-dark); }
+.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.visitor {
+  display: block;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--accent);
+  background: transparent;
+}
+
+.visitor:hover { background: var(--accent); color: var(--on-accent); }
+
+.alt { margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+
+.qr {
+  display: block;
+  width: 200px;
+  height: 200px;
+  margin: 8px auto;
+  padding: 8px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.key { word-break: break-all; }

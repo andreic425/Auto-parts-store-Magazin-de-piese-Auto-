@@ -3,7 +3,10 @@ import { pool } from "../db.js";
 import { parseId, valideazaPiesa } from "../validation.js";
 
 const router = Router();
-const DEMO_USER_ID = 1;
+
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
+// Ruta e montată în app.js cu requireAuth, deci req.user există mereu aici.
 
 const SELECT_PIESA = `
   SELECT p.id, p.denumire, p.disponibila, p.stoc, p.pret, p.stare,
@@ -29,13 +32,14 @@ async function getPiesa(id, userId) {
   return rows.length ? mapPiesa(rows[0]) : null;
 }
 
+// Validează :id și încarcă piesa, sau răspunde cu 400 / 404
 async function loadPiesa(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const piesa = await getPiesa(id, DEMO_USER_ID);
+  const piesa = await getPiesa(id, req.user.id);
   if (!piesa) {
     res.status(404).json({ error: "Piesa nu există" });
     return null;
@@ -43,19 +47,22 @@ async function loadPiesa(req, res) {
   return piesa;
 }
 
+// GET /piese
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_PIESA} WHERE p.user_id = ? ORDER BY p.created_at DESC, p.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapPiesa));
 });
 
+// GET /piese/:id
 router.get("/:id", async (req, res) => {
   const piesa = await loadPiesa(req, res);
   if (piesa) res.json(piesa);
 });
 
+// POST /piese
 router.post("/", async (req, res) => {
   const { erori, date } = valideazaPiesa(req.body ?? {});
   if (erori.length > 0) {
@@ -67,7 +74,7 @@ router.post("/", async (req, res) => {
       (user_id, categorie_id, denumire, disponibila, stoc, pret, stare, descriere, imagine)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      DEMO_USER_ID,
+      req.user.id,
       date.categorie_id,
       date.denumire,
       date.disponibila,
@@ -79,9 +86,10 @@ router.post("/", async (req, res) => {
     ]
   );
 
-  res.status(201).json(await getPiesa(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getPiesa(result.insertId, req.user.id));
 });
 
+// PATCH /piese/:id
 router.patch("/:id", async (req, res) => {
   const piesa = await loadPiesa(req, res);
   if (!piesa) return;
@@ -97,21 +105,23 @@ router.patch("/:id", async (req, res) => {
   }
 
   const set = coloane.map((col) => `${col} = ?`).join(", ");
-  await pool.query(
-    `UPDATE piese SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), piesa.id, DEMO_USER_ID]
-  );
+  await pool.query(`UPDATE piese SET ${set} WHERE id = ? AND user_id = ?`, [
+    ...coloane.map((col) => date[col]),
+    piesa.id,
+    req.user.id,
+  ]);
 
-  res.json(await getPiesa(piesa.id, DEMO_USER_ID));
+  res.json(await getPiesa(piesa.id, req.user.id));
 });
 
+// DELETE /piese/:id
 router.delete("/:id", async (req, res) => {
   const piesa = await loadPiesa(req, res);
   if (!piesa) return;
 
   await pool.query("DELETE FROM piese WHERE id = ? AND user_id = ?", [
     piesa.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

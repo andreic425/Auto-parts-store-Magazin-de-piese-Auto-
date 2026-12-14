@@ -1,7 +1,7 @@
 import PiesaCard from "./PiesaCard.jsx";
 import styles from "./PiesaList.module.css";
 
-export default function PiesaList({ piese, onToggle, onDelete, onBuy }) {
+export default function PiesaList({ piese, readOnly, onToggle, onDelete, onBuy }) {
   if (piese.length === 0) {
     return (
       <p className="empty" data-testid="empty">
@@ -16,6 +16,7 @@ export default function PiesaList({ piese, onToggle, onDelete, onBuy }) {
         <PiesaCard
           key={piesa.id}
           piesa={piesa}
+          readOnly={readOnly}
           onToggle={onToggle}
           onDelete={onDelete}
           onBuy={onBuy}
