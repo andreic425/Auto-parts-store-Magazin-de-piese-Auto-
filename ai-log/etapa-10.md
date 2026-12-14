@@ -7,10 +7,10 @@
 - <https://share.gemini.google/yZTzSSTPnEk0>
 
 ## Key Prompts
-### 1. Cum funcționează conectarea unei baze de date MariaDB cu un site web
-- Asked: care este ideea și mecanismul prin care o bază de date MariaDB se conectează la un site web.
-- Received: explicația arhitecturii în 6 pași — browserul nu accesează direct MariaDB din motive de securitate, ci trimite cererea către backend, care folosește un driver/conector (ex. `mysql2` în Node.js, PDO în PHP) cu datele de conectare (host, port, nume bază de date, utilizator, parolă), execută interogări SQL parametrizate (prepared statements) împotriva SQL Injection și returnează datele sub formă de JSON/HTML către frontend, asigurând securitate, conținut dinamic și persistență.
-- Changed or rejected: am aplicat acest flux în proiectul magazinului de piese auto folosind Node.js + Express cu driverul `mysql2` (în locul exemplului în PHP cu PDO) și am configurat variabilele de conectare (host, port `3308`, baza de date, utilizator și parolă) prin `.env` către containerul MariaDB din Docker.
+### 1. How connecting a MariaDB database to a website works
+- Asked: What is the concept and mechanism by which a MariaDB database connects to a website?
+- Received: An explanation of the 6-step architecture—for security reasons, the browser does not access MariaDB directly; instead, it sends a request to the backend. The backend uses a driver/connector (e.g., `mysql2` for Node.js, or PDO for PHP) along with connection credentials (host, port, database name, user, password). It then executes parameterized SQL queries (prepared statements) to prevent SQL Injection and returns the data—formatted as JSON or HTML—to the frontend, ensuring security, dynamic content, and data persistence.
+- Changed or rejected: I implemented this workflow in the auto parts store project using Node.js + Express with the `mysql2` driver (instead of the PHP/PDO example). I also configured the connection variables (host, port `3308`, database name, user, and password) via an `.env` file to connect to the MariaDB container running in Docker.
 
 ## What I learned / what didn't work
-Am înțeles de ce comunicarea cu baza de date MariaDB trece obligatoriu prin backend (pentru a proteja credențialele și a preveni SQL Injection prin interogări parametrizate), cum funcționează fluxul complet dintre browser, backend și MariaDB în 6 pași și cum se asigură persistența și afișarea dinamică a datelor într-o aplicație web.
+I gained an understanding of why communication with a MariaDB database must always go through the backend (to protect credentials and prevent SQL Injection via parameterized queries). I also learned the full 6-step workflow between the browser, the backend, and MariaDB, as well as how data persistence and dynamic data display are achieved in a web application.

@@ -7,15 +7,14 @@
 - <https://share.gemini.google/SDjRf1QyQ9vD>
 
 ## Key Prompts
-### 1. Cum funcționează un backend (Request, Logică de business, Bază de date, Response)
-- Asked: ce este backend-ul și care sunt pașii prin care procesează o acțiune din aplicație, cum ar fi plasarea unei comenzi.
-- Received: explicația fluxului în 4 pași — Cererea (Request) trimisă prin API / HTTP, Logica de business (verificarea autentificării, a stocului, calculul prețului și al reducerilor), interogarea/salvarea datelor în Baza de date și Răspunsul (Response) returnat în format JSON către frontend.
-- Changed or rejected: am aplicat acest flux direct pe scenariul unui magazin de piese auto (verificarea stocului de piese, calculul prețului și înregistrarea comenzilor clienților) și am renunțat la analogia cu restaurantul, deoarece nu se potrivește domeniului proiectului.
+### 1. How a backend works (Request, Business Logic, Database, Response)
+- Asked: What is a backend, and what are the steps it takes to process an application action, such as placing an order?
+- Received: An explanation of the 4-step flow — the Request (sent via API/HTTP), Business Logic (verifying authentication and stock, calculating prices and discounts), Database interaction (querying or saving data), and the Response (returned to the frontend in JSON format).
+- Changed or rejected: I applied this flow specifically to an auto parts store scenario (checking parts inventory, calculating prices, and recording customer orders) and discarded the restaurant analogy, as it did not fit the project's domain.
 
-### 2. Componentele principale ale unui backend
-- Asked: care sunt componentele esențiale care alcătuiesc arhitectura unui backend.
-- Received: prezentarea celor 5 componente de bază — Serverul (instanța care ascultă cererile și rulează codul), Limbajele și framework-urile (Node.js, Python, Java, C#, Go, PHP), API-ul (puntea de comunicare cu frontend-ul), Baza de date (relațională precum PostgreSQL/MySQL sau non-relațională precum MongoDB/Redis) și Autentificarea/Securitatea (parole hash-uite, JWT, OAuth, permisiuni).
-- Changed or rejected: am reținut structura componentelor pentru a planifica arhitectura backend a magazinului de piese auto (stocarea pieselor și a comenzilor într-o bază de date relațională și securizarea conturilor de utilizatori).
+### 2. Main components of a backend
+- Asked: What are the essential components that make up a backend architecture?
+- Received: An overview of 5 core components — the Server (the instance that listens for requests and executes code), Languages ​​and Frameworks (Node.js, Python, Java, C#, Go, PHP), the API (the communication bridge to the frontend), the Database (relational, such as PostgreSQL/MySQL, or non-relational, such as MongoDB/Redis), and Authentication/Security (hashed passwords, JWT, OAuth, permissions). - Changes or rejections: I defined the structure of the components to plan the backend architecture for the auto parts store (storing parts and orders in a relational database and securing user accounts).
 
 ## What I learned / what didn't work
-Am înțeles cum comunică frontend-ul cu backend-ul printr-un API în 4 pași (Request, Logică de business, Bază de date, Response) și care sunt componentele necesare (server, framework, API, bază de date, securitate) pentru a susține funcționalitățile unui magazin online de piese auto.
+I gained an understanding of how the frontend communicates with the backend via an API through a 4-step process (Request, Business Logic, Database, Response), as well as the components required (server, framework, API, database, security) to support the functionality of an online auto parts store.

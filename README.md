@@ -40,9 +40,7 @@ Open `index.html` in a browser. No build step, no server.
 - [x] Stage 6: loading data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
 - [x] Stage 12: Docker Compose
@@ -76,7 +74,7 @@ that read and change it. Results are printed in the browser console (F12).
 | S2-R3 | list, count, search, add, toggle, delete | [piese.js](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/951a53d64b7d69d66f511b50c2e41f397e38e632/piese.js#L65-L79) | console output |
 | S2-R4 | add rejects empty name and invalid tag | [piese.js](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/951a53d64b7d69d66f511b50c2e41f397e38e632/piese.js#L26-L52) | last 2 console lines |
 | S2-R5 | original array unchanged after add | [piese.js](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/951a53d64b7d69d66f511b50c2e41f397e38e632/piese.js#L73) | console line |
-| S2-R6 | README Stage 2 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-2/README.md#stage-2-data-logic), [ai-log/etapa-02.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/HASH/ai-log/etapa-02.md) | read |
+| S2-R6 | README Stage 2 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-2/README.md#stage-2-data-logic), [ai-log/etapa-02.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-2/ai-log/etapa-02.md) | read |
 | S2-R7 | commit "Stage 2" pushed | [commit history](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-2/) | commit history |
 
 
@@ -112,8 +110,8 @@ npm run build
 | S3-R3 | data from README, not from the example | [frontend/src/App.jsx#L..-L..](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/377df7387b47a5d24b4662ab968863a00a691bbe/frontend/src/App.jsx#L1-L5) | compare with README |
 | S3-R4 | stage 1 styles reused | [frontend/src/App.css](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-3/frontend/src/App.css) | look at the page |
 | S3-R5 | node_modules ignored, build passes | [frontend/.gitignore](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/377df7387b47a5d24b4662ab968863a00a691bbe/frontend/.gitignore#L10) | npm run build |
-| S3-R6 | README Stage 3 section + AI log | [README.md](https://github.com/andreic425/Magazin-Piese-Auto/blob/<HASH>/README.md), [ai-log/etapa-03.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-3/ai-log/ai-log/etapa-03.md) | read |
-| S3-R7 | commit "Stage 3" pushed | [commit](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-2/) | commit history |git commit -m "Stage 3: add checklist permalinks"
+| S3-R6 | README Stage 3 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-3/README.md), [ai-log/etapa-03.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-4/ai-log/etapa-03.md) | read |
+| S3-R7 | commit "Stage 3" pushed | [commit](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-3/) | commit history |
 
 ## Stage 4: components
 
@@ -296,6 +294,9 @@ curl -s -w '\n%{http_code}\n' -X PATCH http://localhost:3001/piese/1 \
   -d '{"stoc":4,"disponibila":true}'
 curl -s -w '\n%{http_code}\n' -X DELETE http://localhost:3001/piese/6
 ```
+
+## Stage 10: checklist
+
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
 | S10-R1 | relational tables with primary and foreign keys | [schema.sql]( https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/b8876fa59683181cf4fff1dd04cd64d2f1095e53/database/schema.sql#L13-L43 ) | read `schema.sql` or `SHOW TABLES` in MariaDB |
@@ -310,7 +311,7 @@ curl -s -w '\n%{http_code}\n' -X DELETE http://localhost:3001/piese/6
 
 ## Stage 11: Authentication (JWT)
 
-User accounts with registration, login, and logout (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`). Passwords are stored exclusively as `bcrypt` hashes (`$2b$...`), never in plain text or returned to the client#. Protected routes are guarded by JWT authentication middleware (`requireAuth`), and ownership is enforced on the server using `req.user.id` from the verified token (never from `req.body` or `req.query`).
+User accounts with registration, login, and logout (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`). Passwords are stored exclusively as `bcrypt` hashes (`$2b$...`), never in plain text or returned to the client. Protected routes are guarded by JWT authentication middleware (`requireAuth`), and ownership is enforced on the server using `req.user.id` from the verified token (never from `req.body` or `req.query`).
 
 Demo accounts (password for both: `parola123`):
 * `bianca@piese-auto.local`
@@ -320,30 +321,41 @@ Demo accounts (password for both: `parola123`):
 
 | ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S11-R1 | Register creates an account; password stored only as a `bcrypt` hash | `backend/src/routes/auth.js#L..-L..` | `POST /auth/register` + `SELECT parola_hash FROM users` (`$2b$...`)[ ] |
-| S11-R2 | Wrong login returns `401` with a message that does not reveal what was wrong | `backend/src/routes/auth.js#L..-L..` | Wrong password and unknown email both return `401` with same message[ ] |
-| S11-R3 | Protected route returns `401` without or with invalid token | `backend/src/app.js#L..`, `backend/src/middleware/auth.js#L..-L..` | Request without `Authorization: Bearer <token>` or with invalid token returns `401`[ ] |
-| S11-R4 | Two users see separated data | `backend/src/routes/piese.js#L..-L..` (`req.user.id`) | Log in as Ana, then Bogdan, and verify separate items[ ] |
-| S11-R5 | Another user's item gives `404` on read, update, and delete | `backend/src/routes/piese.js#L..-L..` | Request with User A's token on User B's item ID returns `404`[ ] |
-| S11-R6 | `user_id` comes only from `req.user.id` | `backend/src/routes/piese.js#L..-L..` | Code inspection (`req.user.id` used everywhere; `req.body.user_id` ignored)[ ] |
-| S11-R7 | Page refresh keeps session; logout closes it | `frontend/src/auth/AuthContext.jsx#L..-L..`, `frontend/src/components/Layout.jsx#L..-L..` | Login via `/login`, refresh page, then click `Ieșire` (`data-testid="logout"`)[ ] |
-| S11-R8 | README Stage 11 section + AI log | `README.md`, `ai-log/etapa-11.md` | Read documentation and AI log[ ] |
-| S11-R9 | Commit `Stage 11` pushed | `https://github.com/<user>/<repo>/commit/<commit-hash>` | Check commit history on GitHub[ https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-11 ] |
+| S11-R1 | Register creates an account; password stored only as a `bcrypt` hash | [backend/src/routes/auth.js#L53-L81](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/routes/auth.js#L53-L81) | `POST /auth/register` + `SELECT parola_hash FROM users` (`$2b$...`) |
+| S11-R2 | Wrong login returns `401` with a message that does not reveal what was wrong | [backend/src/routes/auth.js#L82-L95](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/routes/auth.js#L82-L95) | Wrong password and unknown email both return `401` with same message |
+| S11-R3 | Protected route returns `401` without or with invalid token | [backend/src/app.js#L26-L29](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/app.js#L26-L29), [backend/src/middleware/auth.js#L3-L9](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/middleware/auth.js#L3-L9) | Request without `Authorization: Bearer <token>` or with invalid token returns `401` |
+| S11-R4 | Two users see separated data | [backend/src/routes/piese.js#L51-L57](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/routes/piese.js#L51-L57) (`req.user.id`) | Log in as Ana, then Iulian, and verify separate items |
+| S11-R5 | Another user's item gives `404` on read, update, and delete | [backend/src/routes/piese.js#L36-L48](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/routes/piese.js#L36-L48) | Request with User A's token on User B's item ID returns `404` |
+| S11-R6 | `user_id` comes only from `req.user.id` | [backend/src/routes/piese.js#L72-L89](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/backend/src/routes/piese.js#L72-L89) | Code inspection (`req.user.id` used everywhere; `req.body.user_id` ignored) |
+| S11-R7 | Page refresh keeps session; logout closes it | [frontend/src/auth/AuthContext.jsx#L15-L23](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/50201aed7ebc4ff48f0cd0120b98f91d5e667ed2/frontend/src/auth/AuthContext.jsx#L15-L23) | Login via `/login`, refresh page, then click `Ieșire` (`data-testid="logout"`) |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-11/README.md), [ai-log/etapa-11.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-11/ai-log/etapa-11.md) | Read documentation and AI log |
+| S11-R9 | Commit `Stage 11` pushed | [commits/stage-11](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-11) | Check commit history on GitHub |
+
 
 ## Stage 12: Docker Compose
+
 The whole app runs with one command: nginx serves the built frontend,
 Node runs the API, MariaDB keeps the data.
 
-    Copy-Item .env.example .env
-    docker compose up --build
+```bash
+cp .env.example .env
+docker compose up --build
+```
 
-    | ID | Requirement | Where (permalink) | How to check |
+App: http://localhost:8080 · API: http://localhost:3001
+
+Demo accounts (password for both: `parola123`): `bianca@piese-auto.local`, `iulian@piese-auto.local`.
+
+### Stage 12 verification checklist
+
+  
+| ID | Requirement | Where (permalink) | How to check |
 | :--- | :--- | :--- | :--- |
-| S12-R1 | on a clean clone, compose up --build starts all three services | `[link docker-compose.yml / Dockerfiles]` | clone, cp .env.example .env, up |
-| S12-R2 | app opens on 8080 and login works | `[link docker-compose.yml#L.. (CORS_ORIGIN, VITE_API_URL)]` | open localhost:8080 |
-| S12-R3 | refresh on a detail page is not a 404 | `[link frontend/nginx.conf#L.. (try_files)]` | refresh /tasks/1 |
-| S12-R4 | data survives compose down + up | `[link docker-compose.yml#L.. (db_data)]` | down, up, check |
-| S12-R5 | .env.example in the repo, .env not | `[link .env.example / .gitignore]` | repo file list |
-| S12-R6 | package-lock.json committed for both projects | `[link backend/ și frontend/]` | repo file list |
-| S12-R7 | README Stage 12 section + AI log | `[link README.md / ai-log/etapa-12.md]` | read |
-| S12-R8 | commit "Stage 12" pushed | `[link commit]` | commit history |
+| S12-R1 | on a clean clone, compose up --build starts all three services | [docker-compose.yml](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/docker-compose.yml), [backend/Dockerfile](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/backend/Dockerfile), [frontend/Dockerfile](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/frontend/Dockerfile) | clone, `cp .env.example .env`, up |
+| S12-R2 | app opens on 8080 and login works | [docker-compose.yml#L27](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/66c5d4a54dcca746fb7022f9679053aa8a6c20aa/docker-compose.yml#L27), [docker-compose.yml#L45](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/66c5d4a54dcca746fb7022f9679053aa8a6c20aa/docker-compose.yml#L45) | open `localhost:8080` |
+| S12-R3 | refresh on a detail page is not a 404 | [frontend/nginx.conf#L1-L9](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/66c5d4a54dcca746fb7022f9679053aa8a6c20aa/frontend/nginx.conf#L1-L9) | refresh `/piese/1` |
+| S12-R4 | data survives compose down + up | [docker-compose.yml#L11-L13](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/66c5d4a54dcca746fb7022f9679053aa8a6c20aa/docker-compose.yml#L11-L13) | down, up, check |
+| S12-R5 | .env.example in the repo, .env not | [.env.example](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/.env.example), [.gitignore](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/.gitignore) | repo file list |
+| S12-R6 | package-lock.json committed for both projects | [backend/package-lock.json](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/backend/package-lock.json), [frontend/package-lock.json](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/frontend/package-lock.json) | repo file list |
+| S12-R7 | README Stage 12 section + AI log | [README.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/README.md), [ai-log/etapa-12.md](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/blob/stage-12/ai-log/etapa-12.md) | read |
+| S12-R8 | commit "Stage 12" pushed | [commits/stage-12](https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-12) | commit history |
