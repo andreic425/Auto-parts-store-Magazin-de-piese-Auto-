@@ -44,8 +44,10 @@ Open `index.html` in a browser. No build step, no server.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 10: MariaDB and full CRUD
-- [x] Stage 11: Authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 11: authentication with JWT
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
+
 ## Stage 1 verification table
 
 | ID | Requirement | Where (permalink) | How to check |
@@ -326,4 +328,22 @@ Demo accounts (password for both: `parola123`):
 | S11-R6 | `user_id` comes only from `req.user.id` | `backend/src/routes/piese.js#L..-L..` | Code inspection (`req.user.id` used everywhere; `req.body.user_id` ignored)[ ] |
 | S11-R7 | Page refresh keeps session; logout closes it | `frontend/src/auth/AuthContext.jsx#L..-L..`, `frontend/src/components/Layout.jsx#L..-L..` | Login via `/login`, refresh page, then click `Ieșire` (`data-testid="logout"`)[ ] |
 | S11-R8 | README Stage 11 section + AI log | `README.md`, `ai-log/etapa-11.md` | Read documentation and AI log[ ] |
-| S11-R9 | Commit `Stage 11` pushed | `https://github.com/<user>/<repo>/commit/<commit-hash>` | Check commit history on GitHub[ ] |
+| S11-R9 | Commit `Stage 11` pushed | `https://github.com/<user>/<repo>/commit/<commit-hash>` | Check commit history on GitHub[ https://github.com/andreic425/Auto-parts-store-Magazin-de-piese-Auto-/commits/stage-11 ] |
+
+## Stage 12: Docker Compose
+The whole app runs with one command: nginx serves the built frontend,
+Node runs the API, MariaDB keeps the data.
+
+    Copy-Item .env.example .env
+    docker compose up --build
+
+    | ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S12-R1 | on a clean clone, compose up --build starts all three services | `[link docker-compose.yml / Dockerfiles]` | clone, cp .env.example .env, up |
+| S12-R2 | app opens on 8080 and login works | `[link docker-compose.yml#L.. (CORS_ORIGIN, VITE_API_URL)]` | open localhost:8080 |
+| S12-R3 | refresh on a detail page is not a 404 | `[link frontend/nginx.conf#L.. (try_files)]` | refresh /tasks/1 |
+| S12-R4 | data survives compose down + up | `[link docker-compose.yml#L.. (db_data)]` | down, up, check |
+| S12-R5 | .env.example in the repo, .env not | `[link .env.example / .gitignore]` | repo file list |
+| S12-R6 | package-lock.json committed for both projects | `[link backend/ și frontend/]` | repo file list |
+| S12-R7 | README Stage 12 section + AI log | `[link README.md / ai-log/etapa-12.md]` | read |
+| S12-R8 | commit "Stage 12" pushed | `[link commit]` | commit history |
